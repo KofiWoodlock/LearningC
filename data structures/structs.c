@@ -7,6 +7,10 @@ Structs - key code & terms
 
 #include <stdio.h>
 #include <stdbool.h>
+#include <math.h>
+
+#define XMAX 10
+#define YMAX 10
 
 // define a structure
 typedef struct {
@@ -23,30 +27,55 @@ typedef struct{
     float price;
 }Car;
 
+typedef struct {
+    double x;
+    double y;
+}Point;
+
+typedef struct {
+    Point pt1;
+    Point pt2;
+}Rect;
+
 void printStudentInfo(Student student);
-void printCarInfo(Car car);
+double dist(Point p, Point q);
+Point makepoint(double x, double y);
+void pointMain(void);
 
 int main() {
-    
-    Student student1 = {"Joe", 14, 3.4, true};
-    Student student2 = {"Bob", 16, 3.0, false};
-    // to declare a struct but not assign any members we must clear out the memory
-    // to clear any garbage values that persisted from other programs
-    Student student3 = {0}; // this sets all the members to 0
-
-    // We can also create arrays of structs 
-
-    Car cars[] = {{"Audi", "RS3", 155, 70000.00},
-                  {"Corvette", "C7 ZR1", 190, 95000.00},
-                  {"Porsche", "911 Carrera 4S", 191, 130000.00}};
-    int cars_length = sizeof(cars) / sizeof(cars[0]);
-
-    // we can use a for loop to print out the members of each struct 
-    for (int i = 0; i < cars_length; i++) {
-        printf("Make: %s, Model: %s, Top Speed: %d, Price: %c%.2f\n", cars[i].brand, cars[i].model, cars[i].topSpeed, 156, cars[i].price);
-    }
-
+    pointMain();
     return 0;
+}
+
+void pointMain() {
+    Point a = { 4, 3 };
+    /* We can initialise a struct by following the definition with a list
+    of initialisers one for each struct member */
+    Point origin = { 0, 0 };
+    /* We refer to struct members in expressions using dot notation */
+    printf("Origin: (%d,%d)\n", origin.x, origin.y);
+    printf("Distance from (%.2f,%.2f) to (%.2f,%.2f) is %.2f\n", 
+        origin.x, origin.y, 
+        a.x, a.y, 
+        dist(origin, a)
+    );
+
+    printf("---- creating structures with other structures as members ----\n");
+    Rect screen; 
+    Point middle;
+    
+    screen.pt1 = makepoint(0,0); 
+    screen.pt2 = makepoint(XMAX,YMAX); 
+    middle = makepoint((screen.pt1.x + screen.pt2.x) / 2, 
+                       (screen.pt1.y + screen.pt2.y) / 2);
+    
+    printf("---- pointers to structures ----\n");
+    /* When structures are very large it is more efficient to pass pointers to  
+    strucutres as arguments rather than entire copies of the strucuture */  
+    Point *p = &origin; // Pointer variable to the geometric origin
+    /* When pointers are used the operator -> can access members directly instead of having
+    to use the dereference operator (*p).x to access the x coordinate for example */
+    printf("Accessing origin coordinates via a pointer: (%.2f, %.2f)\n", p->x, p->y);
 }
 
 void printStudentInfo(Student student) {
@@ -55,4 +84,26 @@ void printStudentInfo(Student student) {
     printf("GPA: %.1f\n", student.gpa);
     printf("Full time: %s\n", (student.isFullTime) ? "true" : "false");
     printf("\n");
+}
+
+/* Computes the distance between two points */
+double dist(Point p, Point q) {
+    double dx = q.x - p.x;
+    double dy = q.y - p.y;
+    return sqrt(dx*dx+dy*dy);
+}
+
+/* Creates a point structure from two coordinates */
+Point makepoint(double x, double y) {
+    Point temp; 
+    temp.x = x;
+    temp.y = y;
+    return temp;
+}
+
+/* Performs componentwise addition of p with q */
+Point addpoint(Point p, Point q) {
+    p.x += q.x;
+    p.y += q.y;
+    return p;
 }
